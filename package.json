@@ -5,7 +5,10 @@
   "description": "Dead simple, serverless, open-source remote desktop: ID + one-time password, screen control and file transfer.",
   "main": "src/main.js",
   "license": "MIT",
-  "author": "ez-remote contributors",
+  "author": {
+    "name": "ez-remote contributors",
+    "email": "41127740+arbersuka@users.noreply.github.com"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "start": "npm run build && electron .",
@@ -42,7 +45,14 @@
       "perMachine": false
     },
     "mac": {
-      "target": "dmg",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
       "category": "public.app-category.utilities",
       "extendInfo": {
         "NSScreenCaptureUsageDescription": "ez-remote needs to share your screen with the person you allow to connect."
@@ -53,7 +63,8 @@
         "AppImage",
         "deb"
       ],
-      "category": "Network"
+      "category": "Network",
+      "maintainer": "ez-remote contributors <41127740+arbersuka@users.noreply.github.com>"
     },
     "publish": {
       "provider": "github",
