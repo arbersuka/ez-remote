@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob: mediastream:; connect-src 'self' wss: https:">
+  <title>ez-remote</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="viewer">
+  <div class="toolbar">
+    <span class="peer" id="peerLabel"></span>
+    <span class="spacer"></span>
+    <button class="small" id="sendFile" data-t="sendFile" disabled></button>
+    <button class="small" id="fullscreen" data-t="fullscreen"></button>
+    <button class="small danger" id="disconnect" data-t="disconnect"></button>
+  </div>
+  <div class="stage" id="stage">
+    <video id="screen" autoplay muted playsinline tabindex="0"></video>
+    <div class="overlay" id="overlay">
+      <div class="spinner" id="spinner"></div>
+      <p id="overlayText" data-t="connecting"></p>
+      <div class="row" id="overlayActions" hidden>
+        <button class="primary" id="retry" data-t="retry"></button>
+        <button id="closeBtn" data-t="close"></button>
+      </div>
+    </div>
+  </div>
+  <div class="transfers floating" id="transfers" hidden></div>
+  <div class="drop-hint" data-t="dropHint"></div>
+  <script src="dist/viewer.js"></script>
+</body>
+</html>

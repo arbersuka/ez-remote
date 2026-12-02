@@ -1,0 +1,70 @@
+{
+  "name": "ez-remote",
+  "productName": "ez-remote",
+  "version": "0.1.0",
+  "description": "Dead simple, serverless, open-source remote desktop: ID + one-time password, screen control and file transfer.",
+  "main": "src/main.js",
+  "license": "MIT",
+  "author": "ez-remote contributors",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && electron .",
+    "dist": "npm run build && electron-builder --publish never",
+    "release": "npm run build && electron-builder --publish always"
+  },
+  "dependencies": {
+    "@jitsi/robotjs": "^0.6.24",
+    "archiver": "^8.0.0"
+  },
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "trystero": "^0.27.0"
+  },
+  "build": {
+    "appId": "io.github.ezremote",
+    "productName": "ez-remote",
+    "files": [
+      "src/**/*",
+      "!src/renderer/*.js",
+      "src/renderer/dist/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/@jitsi/robotjs/**"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.utilities",
+      "extendInfo": {
+        "NSScreenCaptureUsageDescription": "ez-remote needs to share your screen with the person you allow to connect."
+      }
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Network"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "arbersuka",
+      "repo": "ez-remote"
+    },
+    "npmRebuild": false
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/arbersuka/ez-remote.git"
+  },
+  "homepage": "https://github.com/arbersuka/ez-remote"
+}
