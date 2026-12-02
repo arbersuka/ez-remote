@@ -56,7 +56,8 @@
       "category": "public.app-category.utilities",
       "extendInfo": {
         "NSScreenCaptureUsageDescription": "ez-remote needs to share your screen with the person you allow to connect."
-      }
+      },
+      "identity": "-"
     },
     "linux": {
       "target": [
