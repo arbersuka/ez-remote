@@ -44,6 +44,17 @@ const STRINGS = {
     show: 'Show',
     cancel: 'Cancel',
     preparing: 'Preparing…',
+    errScreenPermissionHost: 'Someone tried to connect, but macOS blocked screen sharing. Allow "Screen Recording" below, restart ez-remote and let them try again (the password stays the same).',
+    errScreenFailedHost: 'Screen sharing could not start ({detail}). The password stays the same – try again.',
+    errScreenPermission: 'The other computer (Mac) has not allowed screen recording yet. Ask them to click "Allow" next to "Screen Recording" in ez-remote, restart the app, then connect again.',
+    errScreenFailed: 'The other computer could not share its screen. Please try again.',
+    viewOnly: 'View only – the partner has not allowed mouse/keyboard control yet (macOS: Accessibility).',
+    permIntro: 'To be controlled from another PC, macOS needs two permissions:',
+    permScreen: 'Screen Recording',
+    permAccess: 'Accessibility (mouse & keyboard)',
+    permAllow: 'Allow…',
+    permRestartHint: 'After allowing, restart ez-remote:',
+    permRestart: 'Restart',
     hint: 'Only give these to people you trust. A new password is created after every session.'
   },
   de: {
@@ -84,6 +95,17 @@ const STRINGS = {
     show: 'Anzeigen',
     cancel: 'Abbrechen',
     preparing: 'Wird vorbereitet…',
+    errScreenPermissionHost: 'Jemand wollte sich verbinden, aber macOS hat die Bildschirmfreigabe blockiert. Unten „Bildschirmaufnahme“ erlauben, ez-remote neu starten und es erneut versuchen lassen (das Passwort bleibt gleich).',
+    errScreenFailedHost: 'Die Bildschirmfreigabe konnte nicht starten ({detail}). Das Passwort bleibt gleich – bitte erneut versuchen.',
+    errScreenPermission: 'Der andere Computer (Mac) hat die Bildschirmaufnahme noch nicht erlaubt. Bitte dort in ez-remote bei „Bildschirmaufnahme“ auf „Erlauben“ klicken, die App neu starten und dann erneut verbinden.',
+    errScreenFailed: 'Der andere Computer konnte seinen Bildschirm nicht freigeben. Bitte erneut versuchen.',
+    viewOnly: 'Nur ansehen – der Partner hat die Steuerung per Maus/Tastatur noch nicht erlaubt (macOS: Bedienungshilfen).',
+    permIntro: 'Damit dieser Mac von einem anderen PC gesteuert werden kann, braucht macOS zwei Berechtigungen:',
+    permScreen: 'Bildschirmaufnahme',
+    permAccess: 'Bedienungshilfen (Maus & Tastatur)',
+    permAllow: 'Erlauben…',
+    permRestartHint: 'Nach dem Erlauben ez-remote neu starten:',
+    permRestart: 'Neu starten',
     hint: 'Gib diese Daten nur Personen, denen du vertraust. Nach jeder Sitzung gibt es ein neues Passwort.'
   }
 }

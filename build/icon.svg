@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e3a8a"/>
+      <stop offset="1" stop-color="#172554"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0b1b4d" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <!-- rounded tile with macOS-style margin -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <!-- monitor -->
+  <g filter="url(#shadow)">
+    <rect x="232" y="262" width="560" height="382" rx="44" fill="#ffffff"/>
+    <rect x="262" y="292" width="500" height="322" rx="22" fill="url(#screen)"/>
+    <path d="M462 644 h100 l18 74 h-136 z" fill="#ffffff"/>
+    <rect x="392" y="712" width="240" height="34" rx="17" fill="#ffffff"/>
+  </g>
+  <!-- signal waves around the pointer tip (remote control) -->
+  <g fill="none" stroke="#93c5fd" stroke-width="20" stroke-linecap="round">
+    <path d="M478 400 A62 62 0 0 1 530 348"/>
+    <path d="M432 400 A108 108 0 0 1 530 302" opacity="0.55"/>
+  </g>
+  <!-- mouse pointer -->
+  <path d="M540 410 L540 612 L586 569 L620 643 L660 625 L626 552 L690 547 Z"
+        fill="#ffffff" stroke="#1d4ed8" stroke-width="16" stroke-linejoin="round" filter="url(#shadow)"/>
+</svg>

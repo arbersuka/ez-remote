@@ -33,6 +33,19 @@
         <button class="danger" id="hostDisconnect" data-t="disconnect"></button>
       </div>
     </div>
+    <p class="warn" id="hostError" hidden></p>
+    <div class="perm" id="permBox" hidden>
+      <p data-t="permIntro"></p>
+      <div class="perm-row" id="permScreen">
+        <span data-t="permScreen"></span>
+        <button class="small primary" id="permScreenBtn" data-t="permAllow"></button>
+      </div>
+      <div class="perm-row" id="permAccess">
+        <span data-t="permAccess"></span>
+        <button class="small primary" id="permAccessBtn" data-t="permAllow"></button>
+      </div>
+      <p class="hint"><span data-t="permRestartHint"></span> <button class="small" id="permRestart" data-t="permRestart"></button></p>
+    </div>
     <p class="hint" data-t="hint"></p>
     <p class="warn" id="inputWarn" hidden data-t="inputMissing"></p>
   </section>

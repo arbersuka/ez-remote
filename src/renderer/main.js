@@ -24,17 +24,17 @@ async function startHosting () {
 
   transfers = new Transfers({ ctl, dat, getPeer: () => session?.peer, list: $('transfers') })
 
-  room.onPeerJoin(({ peerId }) => {
-    if (session) {
-      ctl.send({ t: 'busy' }, { target: peerId }).catch(() => {})
-      return
-    }
-    startSession(peerId)
-  })
+  // A session starts when the controller says 'join' (not on raw peer join): by then both
+  // sides have finished setting up the connection, so our replies can't get lost.
   room.onPeerLeave(({ peerId }) => {
     if (session?.peer === peerId) endSession()
   })
   ctl.onMessage((msg, { peerId }) => {
+    if (msg?.t === 'join') {
+      if (!session) startSession(peerId)
+      else if (session.peer !== peerId) ctl.send({ t: 'busy' }, { target: peerId }).catch(() => {})
+      return
+    }
     if (peerId !== session?.peer) return
     if (msg?.t === 'bye') return endSession()
     transfers.handleCtl(msg)
@@ -50,13 +50,38 @@ async function startHosting () {
 
 async function startSession (peerId) {
   session = { peer: peerId, stream: null }
-  setStatus('statusConnected', 'live')
-  $('session').hidden = false
-  $('rotate').disabled = true
-  ez.setSession(true)
+  showHostError('')
+  let stage = 'source'
   try {
     const src = await ez.screenSource()
-    const stream = await navigator.mediaDevices.getUserMedia({
+    stage = 'capture'
+    const stream = await captureScreen(src)
+    if (session?.peer !== peerId) return stream.getTracks().forEach(tr => tr.stop())
+    stream.getVideoTracks().forEach(tr => { tr.contentHint = 'detail' })
+    session.stream = stream
+    // Only now is someone really connected: show it.
+    setStatus('statusConnected', 'live')
+    $('session').hidden = false
+    $('rotate').disabled = true
+    ez.setSession(true)
+    stage = 'send'
+    const perms = await ez.permissions()
+    await conn.room.addStream(stream, { target: peerId })
+    await conn.ctl.send({ t: 'hello', role: 'host', input: info.inputAvailable && perms.accessibility }, { target: peerId })
+  } catch (err) {
+    console.error('screen share failed', stage, err)
+    const msg = String(err?.message || err)
+    const permission = msg.includes('screen-permission') ||
+      (info.platform === 'darwin' && stage === 'capture' && /NotAllowed|Permission/i.test(String(err?.name) + msg))
+    failSession(peerId, permission ? 'screen-permission' : 'screen-failed', `${stage}: ${err?.name || ''} ${msg}`.trim())
+  }
+}
+
+// Two ways to capture the screen: the classic desktop source and, if that fails
+// (seen on some macOS versions), getDisplayMedia answered by the main process.
+async function captureScreen (src) {
+  try {
+    return await navigator.mediaDevices.getUserMedia({
       audio: false,
       video: {
         mandatory: {
@@ -68,15 +93,45 @@ async function startSession (peerId) {
         }
       }
     })
-    if (session?.peer !== peerId) return stream.getTracks().forEach(tr => tr.stop())
-    stream.getVideoTracks().forEach(tr => { tr.contentHint = 'detail' })
-    session.stream = stream
-    await conn.room.addStream(stream, { target: peerId })
-    await conn.ctl.send({ t: 'hello', role: 'host', input: info.inputAvailable }, { target: peerId })
-  } catch (err) {
-    console.error('screen share failed', err)
-    endSession()
+  } catch (first) {
+    console.warn('getUserMedia(desktop) failed, trying getDisplayMedia', first)
+    try {
+      return await navigator.mediaDevices.getDisplayMedia({ audio: false, video: { frameRate: 30 } })
+    } catch (second) {
+      second.message = `${first.name}: ${first.message} / ${second.name}: ${second.message}`
+      throw second
+    }
   }
+}
+
+// Screen sharing could not start: tell the controller why, keep the password (nobody got access).
+async function failSession (peerId, code, detail) {
+  const s = session
+  if (s?.peer !== peerId) return
+  session = null
+  s.stream?.getTracks().forEach(tr => tr.stop())
+  ez.setSession(false)
+  $('session').hidden = true
+  $('rotate').disabled = false
+  setStatus('statusReady', 'ok')
+  showHostError(code === 'screen-permission' ? t('errScreenPermissionHost') : t('errScreenFailedHost', { detail }))
+  refreshPermissions()
+  await conn?.ctl.send({ t: 'error', code }, { target: peerId }).catch(() => {})
+}
+
+function showHostError (text) {
+  $('hostError').textContent = text
+  $('hostError').hidden = !text
+}
+
+// macOS: show what's missing to be controlled, with buttons that open the right settings page.
+async function refreshPermissions () {
+  if (info?.platform !== 'darwin') return
+  const p = await ez.permissions()
+  $('permScreen').hidden = p.screen
+  $('permAccess').hidden = p.accessibility
+  $('permBox').hidden = p.screen && p.accessibility
+  if (p.screen && $('hostError').textContent === t('errScreenPermissionHost')) showHostError('')
 }
 
 async function endSession () {
@@ -113,6 +168,11 @@ async function init () {
   $('rotate').onclick = () => { if (!session) endSession() }
   $('hostDisconnect').onclick = () => endSession()
   $('hostSend').onclick = async () => transfers?.sendPaths(await ez.pickFiles())
+  $('permScreenBtn').onclick = async () => { await ez.requestPermission('screen'); refreshPermissions() }
+  $('permAccessBtn').onclick = async () => { await ez.requestPermission('accessibility'); refreshPermissions() }
+  $('permRestart').onclick = () => ez.relaunch()
+  window.addEventListener('focus', refreshPermissions)
+  refreshPermissions()
   enableDrop(document.body, prepared => { if (session) transfers.sendPaths(prepared) })
 
   $('partnerId').addEventListener('input', e => {

@@ -39,9 +39,13 @@ async function connect () {
       host = peerId
       clearTimeout(timer)
       $('sendFile').disabled = false
+      $('viewOnly').hidden = msg.input !== false
       return
     }
     if (msg?.t === 'busy' && !host) return fail('busy')
+    if (msg?.t === 'error' && (!host || peerId === host)) {
+      return fail(msg.code === 'screen-permission' ? 'errScreenPermission' : 'errScreenFailed')
+    }
     if (peerId !== host) return
     if (msg?.t === 'bye') return fail('ended')
     transfers.handleCtl(msg)
@@ -53,6 +57,17 @@ async function connect () {
     video.focus()
   })
   room.onPeerLeave(({ peerId }) => { if (peerId === host) fail('ended') })
+
+  // Ask the host to start the session; repeat until it answers (a first message can get lost
+  // if it's sent while the other side is still finishing the connection).
+  const askJoin = peerId => ctl.send({ t: 'join' }, { target: peerId }).catch(() => {})
+  room.onPeerJoin(({ peerId }) => {
+    askJoin(peerId)
+    const again = setInterval(() => {
+      if (host || finished || conn?.room !== room || !room.getPeers()[peerId]) return clearInterval(again)
+      askJoin(peerId)
+    }, 2000)
+  })
 
   timer = setTimeout(() => { if (!host) fail('offline') }, CONNECT_TIMEOUT)
 }

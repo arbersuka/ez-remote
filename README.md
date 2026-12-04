@@ -1,3 +1,5 @@
+<img src="build/icon.png" width="96" alt="ez-remote icon">
+
 # ez-remote
 
 Dead simple, open-source remote desktop. No account, no server, no subscription.

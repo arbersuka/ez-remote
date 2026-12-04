@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, desktopCapturer, screen, dialog, shell, systemPreferences } = require('electron')
+const { app, BrowserWindow, ipcMain, desktopCapturer, screen, dialog, shell, systemPreferences, session } = require('electron')
 const path = require('path')
 const fs = require('fs')
 const crypto = require('crypto')
@@ -48,6 +48,7 @@ function createMainWindow () {
     minWidth: 380,
     minHeight: 560,
     title: 'ez-remote',
+    icon: path.join(__dirname, 'icon.png'),
     autoHideMenuBar: true,
     webPreferences
   })
@@ -68,6 +69,7 @@ function openViewer (creds) {
     width: 1280,
     height: 800,
     title: `ez-remote – ${creds.id}`,
+    icon: path.join(__dirname, 'icon.png'),
     autoHideMenuBar: true,
     backgroundColor: '#111111',
     webPreferences
@@ -126,10 +128,43 @@ ipcMain.handle('info', () => {
   }
 })
 
-ipcMain.handle('screen-source', async () => {
-  if (process.platform === 'darwin') {
-    // Prompts for the Accessibility permission needed to control mouse/keyboard.
+// macOS only: is this app allowed to record the screen and control mouse/keyboard?
+function macPermissions () {
+  if (process.platform !== 'darwin') return { screen: true, accessibility: true }
+  return {
+    screen: systemPreferences.getMediaAccessStatus('screen') === 'granted',
+    accessibility: systemPreferences.isTrustedAccessibilityClient(false)
+  }
+}
+
+const MAC_SETTINGS = {
+  screen: 'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture',
+  accessibility: 'x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility'
+}
+
+ipcMain.handle('permissions', () => macPermissions())
+
+// Registers the app in the macOS permission list (shows the system prompt) and opens the right settings page.
+ipcMain.handle('request-permission', async (e, kind) => {
+  if (process.platform !== 'darwin' || !MAC_SETTINGS[kind]) return macPermissions()
+  if (kind === 'screen') {
+    await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 1, height: 1 } }).catch(() => {})
+  } else {
     systemPreferences.isTrustedAccessibilityClient(true)
+  }
+  await shell.openExternal(MAC_SETTINGS[kind])
+  return macPermissions()
+})
+
+ipcMain.on('relaunch', () => {
+  app.relaunch()
+  app.exit(0)
+})
+
+ipcMain.handle('screen-source', async () => {
+  if (!macPermissions().screen) {
+    const err = new Error('screen-permission')
+    throw err
   }
   const primary = screen.getPrimaryDisplay()
   const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 0, height: 0 } })
@@ -206,6 +241,16 @@ ipcMain.on('show-file', (e, p) => shell.showItemInFolder(String(p)))
 app.whenReady().then(() => {
   loadConfig()
   if (!input.available()) console.error('[input] robotjs not available:', input.loadError()?.message)
+  // Answers getDisplayMedia() (fallback capture path) with the primary screen, no picker.
+  session.defaultSession.setDisplayMediaRequestHandler((request, callback) => {
+    const primary = screen.getPrimaryDisplay()
+    desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 1, height: 1 } })
+      .then(sources => {
+        const source = sources.find(s => s.display_id === String(primary.id)) || sources[0]
+        callback(source ? { video: source } : {})
+      })
+      .catch(() => callback({}))
+  }, { useSystemPicker: false })
   createMainWindow()
 })
 

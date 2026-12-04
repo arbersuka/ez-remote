@@ -3,6 +3,9 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron')
 contextBridge.exposeInMainWorld('ez', {
   info: () => ipcRenderer.invoke('info'),
   screenSource: () => ipcRenderer.invoke('screen-source'),
+  permissions: () => ipcRenderer.invoke('permissions'),
+  requestPermission: kind => ipcRenderer.invoke('request-permission', kind),
+  relaunch: () => ipcRenderer.send('relaunch'),
   input: evt => ipcRenderer.send('input', evt),
   setSession: active => ipcRenderer.send('session', active),
   openViewer: creds => ipcRenderer.invoke('open-viewer', creds),

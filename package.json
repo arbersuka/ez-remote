@@ -1,7 +1,7 @@
 {
   "name": "ez-remote",
   "productName": "ez-remote",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Dead simple, serverless, open-source remote desktop: ID + one-time password, screen control and file transfer.",
   "main": "src/main.js",
   "license": "MIT",
